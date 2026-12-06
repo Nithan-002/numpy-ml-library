@@ -1,362 +1,47 @@
-# Machine Learning Library — Algorithm Implementation Report
+# NumPy ML Library
+## Algorithm Implementation Report
 
-**Project:** Design and Implementation of a Machine Learning Library from Scratch  
-**Primary Language:** Python  
-**Core Library:** NumPy  
-**Student:** Nithan  
-**Institution:** IIT (ISM) Dhanbad
+## 1. Introduction
 
----
+The NumPy ML Library is a machine learning library developed from scratch using Python and NumPy.
 
-# 1. Introduction
+The primary objective of this project is to understand and implement fundamental machine learning algorithms without depending on high-level machine learning frameworks such as Scikit-learn or TensorFlow.
 
-The objective of this project is to design and implement a machine learning library from scratch using Python and NumPy, without relying on established machine learning frameworks such as Scikit-learn or TensorFlow for core algorithm implementations.
+The project focuses on understanding the mathematical foundations, internal working mechanisms, optimization techniques and evaluation methods used in machine learning.
 
-The project focuses on understanding the mathematical foundations of machine learning algorithms and translating those concepts into functional Python implementations.
+The library currently implements seven machine learning algorithms along with evaluation metrics and additional neural network optimization and regularization techniques.
 
-The library includes seven machine learning algorithms covering supervised and unsupervised learning, along with six evaluation metrics for measuring model performance.
+## 2. Technologies Used
 
-# 2. Technologies Used
+The project uses the following technologies:
 
-| Technology | Purpose |
-|---|---|
-| Python | Primary programming language |
-| NumPy | Numerical computation and matrix operations |
-| Pandas | Data manipulation support |
-| Matplotlib | Data visualization |
-| Jupyter Notebook | Interactive demonstrations |
-| Git and GitHub | Version control and project hosting |
+- **Python:** Main programming language.
+- **NumPy:** Numerical computations, matrix operations and mathematical implementation.
+- **Matplotlib:** Data visualization and plotting.
+- **Jupyter Notebook:** Interactive demonstrations and experiments.
+- **Pytest / Python test scripts:** Testing individual implementations.
+- **Git and GitHub:** Version control and project management.
 
-The core machine learning algorithms and metrics are implemented using NumPy.
+## 3. Project Structure
 
-# 3. Implemented Algorithms
-
-## 3.1 Linear Regression
-
-**Category:** Supervised Learning — Regression
-
-Linear Regression predicts a continuous target variable using a linear relationship between input features and the output.
-
-The mathematical model is:
-
-$$
-\hat{y} = Xw + b
-$$
-
-Where:
-
-- $X$ represents the input features.
-- $w$ represents the model weights.
-- $b$ represents the bias.
-- $\hat{y}$ represents the predicted output.
-
-**Implementation approach:**
-
-1. Initialize weights and bias to zero.
-2. Calculate predictions using the linear equation.
-3. Calculate the prediction error.
-4. Compute gradients of the Mean Squared Error.
-5. Update weights and bias using gradient descent.
-6. Repeat for the specified number of iterations.
-
-The implementation supports both single-feature and multiple-feature inputs.
-
-## 3.2 Polynomial Regression
-
-**Category:** Supervised Learning — Regression
-
-Polynomial Regression extends linear regression by transforming input features into polynomial features.
-
-For a single input variable, the model can be expressed as:
-
-$$
-\hat{y} = w_1x + w_2x^2 + \cdots + w_dx^d + b
-$$
-
-Where $d$ represents the polynomial degree.
-
-**Implementation approach:**
-
-1. Transform input features into polynomial powers.
-2. Generate a transformed feature matrix.
-3. Use the Linear Regression implementation to train the model.
-4. Generate predictions using the transformed inputs.
-
-The implementation reuses the Linear Regression class.
-
-## 3.3 Logistic Regression
-
-**Category:** Supervised Learning — Classification
-
-Logistic Regression is used for binary classification.
-
-It uses the sigmoid activation function to convert linear outputs into probabilities.
-
-$$
-\sigma(z) = \frac{1}{1+e^{-z}}
-$$
-
-The linear combination is:
-
-$$
-z = Xw+b
-$$
-
-**Implementation approach:**
-
-1. Initialize weights and bias.
-2. Calculate the linear output.
-3. Apply the sigmoid function.
-4. Calculate gradients using the difference between predicted probabilities and actual labels.
-5. Update parameters using gradient descent.
-6. Classify samples using a configurable probability threshold.
-
-The implementation also provides probability predictions through `predict_proba()`.
-
-## 3.4 Dynamic Neural Network
-
-**Category:** Supervised Learning — Neural Networks
-
-A neural network consists of input, hidden and output layers.
-
-This implementation supports a variable number of layers and neurons, defined through the `layer_sizes` parameter.
-
-For example:
-
-`[2, 4, 3, 1]`
-
-This architecture contains:
-
-- 2 input neurons.
-- 4 neurons in the first hidden layer.
-- 3 neurons in the second hidden layer.
-- 1 output neuron.
-
-**Activation functions**
-
-Hidden layers use the hyperbolic tangent activation function:
-
-$$
-\tanh(z)
-$$
-
-The output layer uses the sigmoid function:
-
-$$
-\sigma(z) = \frac{1}{1+e^{-z}}
-$$
-
-**Implementation approach:**
-
-1. Initialize weights and biases for every layer.
-2. Perform forward propagation.
-3. Calculate binary cross-entropy loss.
-4. Perform backpropagation to calculate gradients.
-5. Update weights and biases using gradient descent.
-6. Repeat the process for the specified training iterations.
-
-The implementation supports binary classification with one output neuron.
-
-An XOR dataset was used to demonstrate the network's ability to learn a nonlinear classification pattern.
-
-## 3.5 Decision Tree Classifier
-
-**Category:** Supervised Learning — Classification
-
-A Decision Tree makes predictions by recursively splitting the dataset based on feature values.
-
-This implementation uses Gini impurity to evaluate potential splits.
-
-$$
-Gini = 1-\sum_{i=1}^{C}p_i^2
-$$
-
-Where $p_i$ represents the proportion of samples belonging to class $i$.
-
-**Implementation approach:**
-
-1. Calculate the Gini impurity of the current dataset.
-2. Evaluate candidate feature thresholds.
-3. Calculate the weighted impurity after each split.
-4. Select the split that produces the greatest impurity reduction.
-5. Recursively build left and right subtrees.
-6. Predict using the resulting tree structure.
-
-## 3.6 K-Nearest Neighbors (KNN)
-
-**Category:** Supervised Learning — Classification
-
-KNN classifies a new sample using the labels of its nearest training samples.
-
-It uses Euclidean distance:
-
-$$
-d(x,y)=\sqrt{\sum_{i=1}^{n}(x_i-y_i)^2}
-$$
-
-**Implementation approach:**
-
-1. Store the training features and labels.
-2. Calculate the distance between a new sample and every training sample.
-3. Identify the K nearest neighbors.
-4. Determine the most frequent class among those neighbors.
-5. Return the majority-vote prediction.
-
-The number of neighbors is configurable through the `k` parameter.
-
-## 3.7 K-Means Clustering
-
-**Category:** Unsupervised Learning — Clustering
-
-K-Means groups data points into a specified number of clusters based on their distances from cluster centroids.
-
-**Implementation approach:**
-
-1. Initialize centroids by randomly selecting training samples.
-2. Calculate distances between samples and centroids.
-3. Assign each sample to its nearest centroid.
-4. Recalculate centroids using the mean of assigned samples.
-5. Repeat until centroid movement falls below the tolerance or the maximum iteration count is reached.
-
-The implementation also calculates inertia:
-
-$$
-Inertia = \sum_{i=1}^{n}\|x_i-\mu_{c_i}\|^2
-$$
-
-Where $\mu_{c_i}$ represents the centroid assigned to sample $i$.
-
-# 4. Evaluation Metrics
-
-Six evaluation metrics were implemented independently.
-
-## 4.1 Regression Metrics
-
-### Mean Absolute Error (MAE)
-
-$$
-MAE = \frac{1}{n}\sum_{i=1}^{n}|y_i-\hat{y}_i|
-$$
-
-Measures the average absolute prediction error.
-
-### Mean Squared Error (MSE)
-
-$$
-MSE = \frac{1}{n}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2
-$$
-
-Measures the average squared prediction error.
-
-### R² Score
-
-$$
-R^2 = 1-\frac{SS_{res}}{SS_{tot}}
-$$
-
-Measures how well the model explains the variation in the target variable.
-
-## 4.2 Classification Metrics
-
-### Accuracy
-
-$$
-Accuracy = \frac{\text{Correct Predictions}}{\text{Total Predictions}}
-$$
-
-Measures the proportion of correct predictions.
-
-### Balanced Accuracy
-
-Calculated as the average recall across the actual classes.
-
-$$
-Balanced\ Accuracy = \frac{1}{C}\sum_{i=1}^{C}Recall_i
-$$
-
-### F1 Score
-
-$$
-F1 = 2\times\frac{Precision\times Recall}{Precision+Recall}
-$$
-
-Measures the balance between precision and recall.
-
-The implementation supports binary and macro F1 averaging.
-
-# 5. Testing and Validation
-
-Each algorithm was tested independently using sample datasets.
-
-The project contains eight test files covering:
-
-1. Linear Regression
-2. Polynomial Regression
-3. Logistic Regression
-4. Decision Tree
-5. KNN
-6. K-Means
-7. Neural Network
-8. Evaluation Metrics
-
-All eight test files executed successfully.
-
-## 5.1 Neural Network XOR Experiment
-
-The neural network was tested using the XOR dataset.
-
-| Input | Expected Output | Predicted Output |
-|---|---:|---:|
-| [0, 0] | 0 | 0 |
-| [0, 1] | 1 | 1 |
-| [1, 0] | 1 | 1 |
-| [1, 1] | 0 | 0 |
-
-**Architecture:** `[2, 4, 3, 1]`
-
-**Final training loss:** `0.000507620640951925`
-
-All four predictions were correct.
-
-## 5.2 K-Means Experiment
-
-A dataset containing nine points was divided into three clusters.
-
-**Observed inertia:** `4.0`
-
-The clustering results were visualized using a scatter plot with centroid markers.
-
-## 5.3 Evaluation Metrics Experiment
-
-The following sample results were obtained:
-
-| Metric | Result |
-|---|---:|
-| MAE | 0.5 |
-| MSE | 0.375 |
-| R² Score | 0.948608 |
-| Accuracy | 0.666667 |
-| Balanced Accuracy | 0.666667 |
-| F1 Score | 0.666667 |
-
-## 5.4 Demonstration Notebook
-
-A Jupyter Notebook named `ML_Library_Demonstration.ipynb` was created.
-
-It demonstrates all seven algorithms and six evaluation metrics with sample datasets, predictions, printed results and visualizations.
-
-# 6. Project Structure
-
-The project is organized into modular Python packages.
+The project is organized into separate modules to maintain modularity and make the implementations easier to understand and extend.
 
 ```text
 numpy-ml-library/
 │
 ├── numpyml/
 │   ├── linear_model/
+│   │   ├── __init__.py
 │   │   ├── linear_regression.py
 │   │   ├── polynomial_regression.py
 │   │   └── logistic_regression.py
+│   │
+│   ├── neural_network/
+│   │   ├── __init__.py
+│   │   ├── neural_network.py
+│   │   ├── optimizers.py
+│   │   ├── dropout.py
+│   │   └── batch_normalization.py
 │   │
 │   ├── tree/
 │   │   └── decision_tree.py
@@ -367,56 +52,676 @@ numpy-ml-library/
 │   ├── cluster/
 │   │   └── kmeans.py
 │   │
-│   ├── neural_network/
-│   │   └── neural_network.py
-│   │
 │   └── metrics/
-│       ├── regression.py
-│       └── classification.py
+│       └── __init__.py
 │
 ├── tests/
+│   ├── test_linear_regression.py
+│   ├── test_polynomial_regression.py
+│   ├── test_logistic_regression.py
+│   ├── test_neural_network.py
+│   ├── test_neural_network_features.py
+│   ├── test_optimizers.py
+│   ├── test_dropout.py
+│   ├── test_batch_normalization.py
+│   ├── test_decision_tree.py
+│   ├── test_knn.py
+│   ├── test_kmeans.py
+│   └── test_metrics.py
+│
 ├── notebooks/
 │   └── ML_Library_Demonstration.ipynb
 │
 ├── reports/
 │   └── Algorithm_Implementation_Report.md
 │
-├── requirements.txt
-└── README.md
+├── README.md
+└── requirements.txt
 ```
 
-# 7. Limitations
+## 4. Algorithm Implementation
 
-The current implementation has several limitations:
+This section describes the mathematical foundations and implementation approaches used to develop the machine learning algorithms.
 
-- Polynomial feature transformation does not generate interaction terms between different input features.
-- Logistic Regression supports binary classification.
-- The neural network supports one sigmoid output neuron and binary classification.
-- Decision Tree functionality is focused on classification.
-- KNN uses Euclidean distance and majority voting.
-- K-Means uses random sample initialization rather than advanced initialization methods.
-- Model hyperparameters generally require manual selection.
+All seven algorithms were implemented using Python and NumPy.
 
-These limitations provide opportunities for future development.
+### 4.1 Linear Regression
 
-# 8. Future Improvements
+Linear Regression is a supervised learning algorithm used to predict continuous numerical values.
 
-Potential improvements include:
+It models the relationship between input features and the target variable using a linear equation:
 
-1. Implementing optimization algorithms such as Momentum, RMSProp and Adam.
-2. Adding regularization techniques.
-3. Supporting multiclass neural networks.
-4. Implementing Batch Normalization and Dropout.
-5. Improving initialization methods for clustering.
-6. Adding model validation and hyperparameter tuning.
-7. Expanding the library with additional machine learning algorithms.
+$$
+\hat{y}=Xw+b
+$$
 
-# 9. Conclusion
+Where:
 
-This project successfully implements seven machine learning algorithms and six evaluation metrics from scratch using Python and NumPy.
+- \(X\) represents the input features.
+- \(w\) represents the model weights.
+- \(b\) represents the bias.
+- \(\hat{y}\) represents the predicted output.
 
-The implementations demonstrate important machine learning concepts, including gradient descent, feature transformation, backpropagation, distance-based classification, impurity-based splitting and centroid-based clustering.
+**Cost Function**
 
-Independent test files and a Jupyter demonstration notebook were created to validate the functionality of the library.
+The model minimizes Mean Squared Error:
 
-The project provides a modular foundation for understanding and extending machine learning algorithms without depending on established machine learning frameworks for their core implementations.
+$$
+MSE=\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2
+$$
+
+**Implementation**
+
+The implementation uses NumPy matrix operations and Gradient Descent.
+
+The steps include:
+
+1. Initializing weights and bias.
+2. Computing predictions.
+3. Calculating Mean Squared Error.
+4. Computing gradients with respect to weights and bias.
+5. Updating parameters using Gradient Descent.
+6. Repeating the process for the specified number of iterations.
+
+The implementation supports multiple input features.
+
+### 4.2 Polynomial Regression
+
+Polynomial Regression extends Linear Regression by introducing polynomial features to model nonlinear relationships.
+
+For a single input feature, the model can be represented as:
+
+$$
+\hat{y}=w_0+w_1x+w_2x^2+\cdots+w_dx^d
+$$
+
+Where:
+
+- \(x\) is the input feature.
+- \(d\) is the polynomial degree.
+- \(w_0,w_1,\ldots,w_d\) are the model parameters.
+
+**Implementation**
+
+The original input features are transformed into polynomial features.
+
+For example, a degree-three transformation produces:
+
+$$
+X_{\text{poly}}=[1,x,x^2,x^3]
+$$
+
+The transformed features are then used with the Linear Regression implementation.
+
+The model learns its parameters by minimizing Mean Squared Error using Gradient Descent.
+
+This allows nonlinear patterns to be fitted using a linear learning procedure on transformed features.
+
+### 4.3 Logistic Regression
+
+Logistic Regression is a supervised learning algorithm primarily used for binary classification.
+
+It predicts the probability that an input belongs to a particular class.
+
+First, a linear combination of the input features is calculated:
+
+$$
+z=Xw+b
+$$
+
+The sigmoid activation function converts this value into a probability:
+
+$$
+\sigma(z)=\frac{1}{1+e^{-z}}
+$$
+
+The predicted probability is:
+
+$$
+\hat{y}=\sigma(Xw+b)
+$$
+
+**Cost Function**
+
+Binary Cross-Entropy is used as the loss function:
+
+$$
+L=-\frac{1}{n}\sum_{i=1}^{n}
+[y_i\log(\hat{y}_i)+(1-y_i)\log(1-\hat{y}_i)]
+$$
+
+**Implementation**
+
+The implementation includes:
+
+1. Initializing weights and bias.
+2. Computing the linear output.
+3. Applying the sigmoid function.
+4. Calculating Binary Cross-Entropy loss.
+5. Computing gradients.
+6. Updating parameters using Gradient Descent.
+7. Converting predicted probabilities into class labels using a classification threshold.
+
+The implementation supports binary classification tasks.
+
+### 4.4 Neural Network
+
+The Neural Network module implements a feedforward neural network capable of learning nonlinear relationships.
+
+The network consists of an input layer, one or more hidden layers and an output layer.
+
+**Forward Propagation**
+
+For each layer, the weighted sum is calculated as:
+
+$$
+Z^{(l)}=A^{(l-1)}W^{(l)}+b^{(l)}
+$$
+
+The activation function is then applied:
+
+$$
+A^{(l)}=f(Z^{(l)})
+$$
+
+Where:
+
+- \(A^{(l-1)}\) represents the previous layer's activations.
+- \(W^{(l)}\) represents the weights.
+- \(b^{(l)}\) represents the bias.
+- \(f\) represents the activation function.
+
+The implementation supports ReLU and sigmoid activation functions.
+
+**Backpropagation**
+
+Backpropagation calculates gradients by propagating the error backwards through the network.
+
+The parameters are updated to minimize the loss function.
+
+For a parameter \(\theta\), the basic Gradient Descent update is:
+
+$$
+\theta_{\text{new}}=\theta_{\text{old}}-\eta
+\frac{\partial L}{\partial\theta}
+$$
+
+Where:
+
+- \(\eta\) is the learning rate.
+- \(L\) is the loss function.
+
+**Implementation**
+
+The neural network supports:
+
+1. Configurable network architecture through layer sizes.
+2. Forward propagation.
+3. Backpropagation.
+4. ReLU and sigmoid activation functions.
+5. Gradient-based parameter updates.
+6. Configurable learning rate and training iterations.
+7. Multiple optimization algorithms.
+8. Dropout regularization.
+9. Batch Normalization.
+
+The XOR dataset was used to demonstrate the network's ability to learn nonlinear classification patterns.
+
+### 4.5 Decision Tree Classifier
+
+A Decision Tree is a supervised learning algorithm that classifies data by recursively splitting it based on feature values.
+
+The algorithm selects splits that improve the purity of the resulting groups.
+
+**Gini Impurity**
+
+The implementation uses Gini Impurity to evaluate potential splits:
+
+$$
+Gini=1-\sum_{i=1}^{C}p_i^2
+$$
+
+Where:
+
+- \(C\) is the number of classes.
+- \(p_i\) is the proportion of samples belonging to class \(i\).
+
+**Gini Gain**
+
+The quality of a split is measured by the reduction in impurity:
+
+$$
+GiniGain=Gini(parent)-Gini(children)
+$$
+
+**Implementation**
+
+The Decision Tree Classifier was implemented recursively.
+
+The implementation includes:
+
+1. Evaluating possible feature-based splits.
+2. Calculating Gini impurity.
+3. Selecting the split with the highest Gini Gain.
+4. Recursively creating left and right child nodes.
+5. Stopping when the stopping conditions are reached.
+6. Predicting class labels by traversing the tree.
+
+The implementation supports configurable tree depth and minimum samples required for splitting.
+
+### 4.6 K-Nearest Neighbors (KNN)
+
+K-Nearest Neighbors is a supervised learning algorithm used for classification.
+
+It classifies a new data point based on the majority class among its \(k\) nearest training samples.
+
+**Euclidean Distance**
+
+The distance between two data points is calculated using:
+
+$$
+d(x,y)=\sqrt{\sum_{i=1}^{n}(x_i-y_i)^2}
+$$
+
+Where:
+
+- \(x\) and \(y\) are two data points.
+- \(n\) is the number of features.
+
+**Implementation**
+
+The implementation includes:
+
+1. Storing the training dataset.
+2. Calculating distances between the new sample and training samples.
+3. Identifying the \(k\) nearest neighbors.
+4. Collecting the corresponding class labels.
+5. Predicting the majority class.
+
+The value of \(k\) is configurable.
+
+### 4.7 K-Means Clustering
+
+K-Means is an unsupervised learning algorithm used to group similar data points into clusters.
+
+The algorithm divides the dataset into \(k\) clusters based on the distance between data points and cluster centroids.
+
+**Objective Function**
+
+K-Means minimizes the within-cluster sum of squared distances, also known as inertia:
+
+$$
+J=\sum_{j=1}^{k}\sum_{x_i\in C_j}
+\|x_i-\mu_j\|^2
+$$
+
+Where:
+
+- \(k\) is the number of clusters.
+- \(C_j\) represents cluster \(j\).
+- \(\mu_j\) represents the centroid of cluster \(j\).
+
+**Implementation**
+
+The algorithm follows an iterative process:
+
+1. Initializing cluster centroids.
+2. Calculating distances between data points and centroids.
+3. Assigning each data point to its nearest centroid.
+4. Recalculating centroids using the mean of assigned data points.
+5. Repeating the assignment and update steps until convergence or the maximum number of iterations is reached.
+
+The implementation returns cluster assignments, centroids and inertia.
+
+## 5. Neural Network Enhancements
+
+The neural network module was extended with multiple optimization algorithms and regularization techniques to explore different approaches to training neural networks.
+
+### 5.1 Optimization Algorithms
+
+Four optimization algorithms are supported.
+
+**1. Stochastic Gradient Descent (SGD)**
+
+SGD updates model parameters using the current gradient:
+
+$$
+\theta_t=\theta_{t-1}-\eta g_t
+$$
+
+Where \(g_t\) is the current gradient.
+
+**2. Momentum**
+
+Momentum incorporates information from previous gradients to accelerate optimization.
+
+$$
+v_t=\beta v_{t-1}+g_t
+$$
+
+$$
+\theta_t=\theta_{t-1}-\eta v_t
+$$
+
+Where \(\beta\) is the momentum coefficient.
+
+**3. RMSProp**
+
+RMSProp adjusts the learning rate for individual parameters using an exponentially weighted average of squared gradients.
+
+$$
+s_t=\beta s_{t-1}+(1-\beta)g_t^2
+$$
+
+$$
+\theta_t=\theta_{t-1}-
+\frac{\eta g_t}{\sqrt{s_t}+\epsilon}
+$$
+
+**4. Adam**
+
+Adam combines momentum and adaptive learning rates using first and second moment estimates.
+
+$$
+m_t=\beta_1m_{t-1}+(1-\beta_1)g_t
+$$
+
+$$
+v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2
+$$
+
+Bias-corrected estimates are used for the parameter update:
+
+$$
+\theta_t=\theta_{t-1}-
+\eta\frac{\hat{m}_t}{\sqrt{\hat{v}_t}+\epsilon}
+$$
+
+### 5.2 Dropout Regularization
+
+Dropout is a regularization technique that randomly disables a fraction of neurons during training.
+
+It helps reduce dependence on individual neurons and can help prevent overfitting.
+
+The implementation uses inverted dropout, which scales the remaining activations during training.
+
+The dropout rate is configurable.
+
+### 5.3 Batch Normalization
+
+Batch Normalization normalizes hidden-layer activations using the mean and variance of the current mini-batch.
+
+The normalized activation is calculated as:
+
+$$
+\hat{x}=\frac{x-\mu}{\sqrt{\sigma^2+\epsilon}}
+$$
+
+The normalized value is then scaled and shifted:
+
+$$
+y=\gamma\hat{x}+\beta
+$$
+
+Where:
+
+- \(\mu\) is the batch mean.
+- \(\sigma^2\) is the batch variance.
+- \(\epsilon\) is a small numerical stability constant.
+- \(\gamma\) is the learnable scaling parameter.
+- \(\beta\) is the learnable shifting parameter.
+
+Running statistics are maintained for inference.
+
+### 5.4 Neural Network Configuration
+
+The neural network supports configuration through optional parameters:
+
+- `optimizer`: Selects the optimization algorithm.
+- `dropout_rate`: Controls the dropout probability.
+- `batch_normalization`: Enables or disables Batch Normalization.
+
+An example configuration is:
+
+```python
+from numpyml.neural_network import NeuralNetwork
+
+model = NeuralNetwork(
+    layer_sizes=[2, 8, 1],
+    learning_rate=0.01,
+    n_iters=10000,
+    optimizer="adam",
+    dropout_rate=0.2,
+    batch_normalization=True
+)
+```
+
+The optimizer can be selected from `sgd`, `momentum`, `rmsprop` and `adam`.
+
+## 6. Evaluation Metrics
+
+The library includes several evaluation metrics for measuring model performance.
+
+### 6.1 Mean Squared Error (MSE)
+
+Measures the average squared difference between actual and predicted values.
+
+$$
+MSE=\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2
+$$
+
+### 6.2 Mean Absolute Error (MAE)
+
+Measures the average absolute difference between actual and predicted values.
+
+$$
+MAE=\frac{1}{n}\sum_{i=1}^{n}|y_i-\hat{y}_i|
+$$
+
+### 6.3 R-Squared Score
+
+Measures how much of the variance in the target variable is explained by the model.
+
+$$
+R^2=1-\frac{\sum(y_i-\hat{y}_i)^2}
+{\sum(y_i-\bar{y})^2}
+$$
+
+### 6.4 Accuracy
+
+Measures the proportion of correctly classified samples.
+
+$$
+Accuracy=\frac{\text{Correct Predictions}}
+{\text{Total Predictions}}
+$$
+
+### 6.5 Balanced Accuracy
+
+Balanced Accuracy calculates the average recall across classes.
+
+$$
+Balanced\ Accuracy=
+\frac{1}{C}\sum_{i=1}^{C}Recall_i
+$$
+
+This is useful when dealing with imbalanced classification datasets.
+
+### 6.6 F1 Score
+
+The F1 Score is the harmonic mean of precision and recall.
+
+$$
+F1=2\times\frac{Precision\times Recall}
+{Precision+Recall}
+$$
+
+## 7. Experimental Demonstrations and Results
+
+The Jupyter Notebook `ML_Library_Demonstration.ipynb` demonstrates the implemented algorithms using example datasets.
+
+The notebook includes mathematical explanations, code demonstrations, model predictions and visualizations.
+
+### 7.1 Regression Demonstrations
+
+Linear Regression and Polynomial Regression were demonstrated using sample datasets.
+
+The experiments show how the models learn relationships between input features and continuous target values.
+
+### 7.2 Classification Demonstrations
+
+Logistic Regression, Decision Tree and KNN were demonstrated using classification datasets.
+
+The demonstrations include predicted labels and evaluation metrics.
+
+### 7.3 Neural Network XOR Experiment
+
+The XOR dataset was used to evaluate the neural network's ability to learn a nonlinear classification pattern.
+
+The expected mapping is:
+
+| Input | Expected Output |
+|---|---:|
+| [0, 0] | 0 |
+| [0, 1] | 1 |
+| [1, 0] | 1 |
+| [1, 1] | 0 |
+
+The neural network successfully learned the XOR mapping.
+
+### 7.4 Optimizer Comparison
+
+The four optimization algorithms were compared using the same XOR dataset and network configuration.
+
+| Optimizer | Final Loss |
+|---|---:|
+| SGD | 0.007084 |
+| Momentum | 0.000418 |
+| RMSProp | 0.000000000021 |
+| Adam | 0.000000185 |
+
+All four optimizers successfully learned the XOR mapping in this experiment.
+
+The results demonstrate how different optimization methods can produce different convergence behavior under the same experimental setup.
+
+### 7.5 Dropout Experiment
+
+The neural network was tested with and without Dropout.
+
+| Configuration | Final Loss |
+|---|---:|
+| Without Dropout | 0.0000000883 |
+| With Dropout | 0.0000064274 |
+
+Both configurations successfully predicted the XOR outputs.
+
+The experiment demonstrates that Dropout can be integrated into the training process. The lower loss without Dropout in this particular experiment does not mean Dropout is ineffective; its primary purpose is regularization and reducing overfitting.
+
+### 7.6 Batch Normalization Experiment
+
+The network was also tested with and without Batch Normalization.
+
+| Configuration | Final Loss |
+|---|---:|
+| Without Batch Normalization | 0.0000001848 |
+| With Batch Normalization | 0.0000006652 |
+
+Both configurations successfully learned the XOR mapping.
+
+This experiment demonstrates that Batch Normalization is integrated into the neural network implementation and can be enabled through configuration.
+
+### 7.7 K-Means Demonstration
+
+K-Means was demonstrated using a sample dataset containing three groups of points.
+
+The implementation successfully assigned points to clusters and calculated their centroids.
+
+The demonstrated centroids were:
+
+```text
+[
+    [ 8.33333333,  8.66666667],
+    [ 1.33333333,  1.66666667],
+    [15.33333333,  1.66666667]
+]
+```
+
+The resulting inertia was:
+
+```text
+4.0
+```
+
+A scatter plot was also generated to visualize the clusters and their centroids.
+
+## 8. Testing and Validation
+
+Testing was performed to verify the correctness of the individual algorithm implementations and the additional neural network components.
+
+The project contains 12 test files covering:
+
+1. Linear Regression.
+2. Polynomial Regression.
+3. Logistic Regression.
+4. Neural Network.
+5. Neural Network Features.
+6. Optimizers.
+7. Dropout.
+8. Batch Normalization.
+9. Decision Tree.
+10. KNN.
+11. K-Means.
+12. Evaluation Metrics.
+
+The tests verify important aspects such as:
+
+- Correct model predictions.
+- Parameter updates.
+- Mathematical calculations.
+- Model training behavior.
+- Optimizer operations.
+- Dropout forward and backward propagation.
+- Batch Normalization forward and backward propagation.
+- Different neural network configurations.
+
+All 12 test files were executed successfully during the project validation.
+
+## 9. Limitations
+
+Although the library implements several fundamental machine learning algorithms, it has some limitations.
+
+1. The implementations are primarily educational and are not optimized for large-scale datasets.
+2. The library currently supports a limited set of machine learning algorithms.
+3. Logistic Regression is currently focused on binary classification.
+4. The Decision Tree implementation has limited functionality compared with production-grade libraries.
+5. K-Means initialization and convergence can be improved.
+6. The neural network does not yet provide the complete range of architectures and features available in established deep learning frameworks.
+7. The experiments use relatively small demonstration datasets and do not establish general performance across real-world datasets.
+
+## 10. Future Improvements
+
+Potential improvements to the library include:
+
+1. Supporting multiclass classification in Logistic Regression.
+2. Improving K-Means centroid initialization.
+3. Adding model validation and hyperparameter tuning.
+4. Supporting additional activation and loss functions.
+5. Expanding the library with more machine learning algorithms.
+6. Improving computational efficiency for larger datasets.
+7. Adding more comprehensive benchmark experiments.
+8. Expanding automated testing for edge cases and numerical stability.
+
+## 11. Conclusion
+
+The NumPy ML Library demonstrates the implementation of fundamental machine learning algorithms from scratch using Python and NumPy.
+
+The project covers regression, classification, clustering, neural networks and model evaluation.
+
+Beyond implementing the basic algorithms, the neural network module was extended with four optimization algorithms, Dropout regularization and Batch Normalization.
+
+The project helped develop a deeper understanding of the mathematical foundations of machine learning, gradient-based optimization, model training, regularization and evaluation.
+
+The modular architecture, automated tests, experimental notebook and documentation provide a foundation for further development and expansion of the library.
+
+
+**GitHub Repository:** https://github.com/Nithan-002/numpy-ml-library

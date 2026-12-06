@@ -1,5 +1,8 @@
-
 import numpy as np
+
+from .optimizers import create_optimizer
+from .dropout import Dropout
+from .batch_normalization import BatchNormalization
 
 
 class NeuralNetwork:
@@ -9,7 +12,10 @@ class NeuralNetwork:
         layer_sizes,
         learning_rate=0.1,
         n_iters=10000,
-        random_state=None
+        random_state=None,
+        optimizer="sgd",
+        dropout_rate=0.0,
+        batch_normalization=False
     ):
         if len(layer_sizes) < 2:
             raise ValueError("Network must have at least input and output layers.")
@@ -28,10 +34,18 @@ class NeuralNetwork:
         if learning_rate <= 0 or n_iters < 1:
             raise ValueError("Invalid training parameters.")
 
+        if not 0 <= dropout_rate < 1:
+            raise ValueError("Dropout rate must be in [0, 1).")
+
         self.layer_sizes = list(layer_sizes)
         self.learning_rate = learning_rate
         self.n_iters = n_iters
         self.random_state = random_state
+        self.optimizer_name = optimizer
+        self.dropout_rate = dropout_rate
+        self.use_batch_normalization = batch_normalization
+
+        self.rng = np.random.default_rng(random_state)
 
         self.weights = []
         self.biases = []
@@ -39,17 +53,31 @@ class NeuralNetwork:
 
         self._initialize_parameters()
 
-    def _initialize_parameters(self):
-        rng = np.random.default_rng(self.random_state)
+        self.optimizer = create_optimizer(
+            optimizer,
+            learning_rate
+        )
 
+        hidden_sizes = self.layer_sizes[1:-1]
+
+        self.dropouts = [
+            Dropout(dropout_rate)
+            for _ in hidden_sizes
+        ]
+
+        self.batch_norms = [
+            BatchNormalization(size) if batch_normalization else None
+            for size in hidden_sizes
+        ]
+
+    def _initialize_parameters(self):
         for i in range(len(self.layer_sizes) - 1):
             fan_in = self.layer_sizes[i]
             fan_out = self.layer_sizes[i + 1]
 
-            # Xavier initialization
             limit = np.sqrt(6 / (fan_in + fan_out))
 
-            weight = rng.uniform(
+            weight = self.rng.uniform(
                 -limit,
                 limit,
                 size=(fan_in, fan_out)
@@ -64,10 +92,12 @@ class NeuralNetwork:
         z = np.clip(z, -500, 500)
         return 1 / (1 + np.exp(-z))
 
-    def _forward(self, X):
+    def _forward(self, X, training=False):
         activations = [X]
+        hidden_raw = []
 
         current = X
+        hidden_index = 0
 
         for i in range(len(self.weights)):
             z = current @ self.weights[i] + self.biases[i]
@@ -75,11 +105,24 @@ class NeuralNetwork:
             if i == len(self.weights) - 1:
                 current = self._sigmoid(z)
             else:
-                current = np.tanh(z)
+                batch_norm = self.batch_norms[hidden_index]
+
+                if batch_norm is not None:
+                    z = batch_norm.forward(z, training=training)
+
+                raw_activation = np.tanh(z)
+                hidden_raw.append(raw_activation)
+
+                current = self.dropouts[hidden_index].forward(
+                    raw_activation,
+                    training=training
+                )
+
+                hidden_index += 1
 
             activations.append(current)
 
-        return activations
+        return activations, hidden_raw
 
     def _binary_cross_entropy(self, y, predictions):
         epsilon = 1e-12
@@ -90,12 +133,10 @@ class NeuralNetwork:
             1 - epsilon
         )
 
-        loss = -np.mean(
+        return -np.mean(
             y * np.log(predictions)
             + (1 - y) * np.log(1 - predictions)
         )
-
-        return loss
 
     def fit(self, X, y):
         X = np.asarray(X, dtype=float)
@@ -123,27 +164,55 @@ class NeuralNetwork:
             raise ValueError("y must contain only 0 and 1.")
 
         n_samples = X.shape[0]
+        n_layers = len(self.weights)
 
         self.loss_history = []
 
+        # Reset optimizer state at the beginning of a new fit.
+        self.optimizer = create_optimizer(
+            self.optimizer_name,
+            self.learning_rate
+        )
+
         for iteration in range(self.n_iters):
 
-            # Forward propagation
-            activations = self._forward(X)
+            activations, hidden_raw = self._forward(
+                X,
+                training=True
+            )
 
             predictions = activations[-1]
 
-            # Calculate loss
             loss = self._binary_cross_entropy(y, predictions)
             self.loss_history.append(loss)
 
-            # Backpropagation
+            # Sigmoid + binary cross-entropy derivative.
             delta = (predictions - y) / n_samples
 
-            gradients_w = [None] * len(self.weights)
-            gradients_b = [None] * len(self.biases)
+            gradients_w = [None] * n_layers
+            gradients_b = [None] * n_layers
 
-            for layer in reversed(range(len(self.weights))):
+            gradients_gamma = []
+            gradients_beta = []
+
+            for layer in reversed(range(n_layers)):
+
+                # Convert gradient through hidden-layer operations.
+                if layer < n_layers - 1:
+                    hidden_index = layer
+
+                    delta = self.dropouts[hidden_index].backward(delta)
+
+                    delta = delta * (
+                        1 - hidden_raw[hidden_index] ** 2
+                    )
+
+                    batch_norm = self.batch_norms[hidden_index]
+
+                    if batch_norm is not None:
+                        delta, dgamma, dbeta = batch_norm.backward(delta)
+                        gradients_gamma.insert(0, dgamma)
+                        gradients_beta.insert(0, dbeta)
 
                 gradients_w[layer] = (
                     activations[layer].T @ delta
@@ -156,21 +225,19 @@ class NeuralNetwork:
                 )
 
                 if layer > 0:
-                    delta = (
-                        delta @ self.weights[layer].T
-                    ) * (
-                        1 - activations[layer] ** 2
-                    )
+                    delta = delta @ self.weights[layer].T
 
-            # Update parameters
-            for layer in range(len(self.weights)):
-                self.weights[layer] -= (
-                    self.learning_rate * gradients_w[layer]
-                )
+            parameters = self.weights + self.biases
+            gradients = gradients_w + gradients_b
 
-                self.biases[layer] -= (
-                    self.learning_rate * gradients_b[layer]
-                )
+            for batch_norm in self.batch_norms:
+                if batch_norm is not None:
+                    parameters.extend([batch_norm.gamma, batch_norm.beta])
+
+            for dgamma, dbeta in zip(gradients_gamma, gradients_beta):
+                gradients.extend([dgamma, dbeta])
+
+            self.optimizer.update(parameters, gradients)
 
         return self
 
@@ -186,9 +253,9 @@ class NeuralNetwork:
         if not np.all(np.isfinite(X)):
             raise ValueError("X must contain only finite values.")
 
-        return self._forward(X)[-1].ravel()
+        activations, _ = self._forward(X, training=False)
+        return activations[-1].ravel()
 
     def predict(self, X, threshold=0.5):
         probabilities = self.predict_proba(X)
-
         return (probabilities >= threshold).astype(int)
